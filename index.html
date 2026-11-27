@@ -289,7 +289,7 @@ function renderFlow(){
   const on=$('#cDays .day.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
 }
 $('#flow').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.type==='submit')return;
+  const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat!==undefined){F.cat=b.dataset.cat;renderFlow()}
   else if(b.dataset.svc){F.svc=b.dataset.svc;F.date=null;F.slot=null;renderFlow()}
   else if(b.dataset.edit){F.svc=null;F.slot=null;renderFlow()}
