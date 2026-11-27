@@ -124,6 +124,8 @@ td.n input{text-align:right}
 .panel form.f{margin-top:10px}
 .panel{max-height:88vh;overflow-y:auto}
 .tel{color:inherit}
+.toast{opacity:0;pointer-events:none}.toast.on{opacity:1}
+.panel{visibility:hidden;transition:transform .25s,visibility .25s}.panel.on{visibility:visible}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
