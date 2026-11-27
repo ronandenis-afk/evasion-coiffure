@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évasion Coiffure – Réservation</title>
+<meta name="description" content="Réservez votre rendez-vous chez Évasion Coiffure, 14 place de l'Église à Goven.">
+<meta name="theme-color" content="#3b1d2a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux et net, comme le carnet de rendez-vous d'un bon salon
+   IDEA: le carnet du salon : prestations, coiffeur, jour, heure, sans friction
+   PICTURE: le parcours de réservation lui-même, ouvert en cours d'usage
+   COLOUR and TYPE: prune profond, blanc chaud, accent corail ; DM Serif Display + DM Sans
+   LAYOUT: une colonne calme côté client, agenda en colonnes par coiffeur côté gérant */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#161113);--card:light-dark(#fff,#211a1d);--ink:light-dark(#1b1416,#f3ecee);--mut:light-dark(#6f6266,#b3a5aa);--line:light-dark(#ebe2e0,#362b30);--plum:#3b1d2a;--plum2:light-dark(#f3e8ec,#2c1c23);--acc:#e8573d;--acc-ink:#fff;--ok:#2f7d5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--plum);color:#fff;padding:18px max(5vw,16px) 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:clamp(26px,5vw,36px)}
+.brand small{display:block;color:#d9c3cc;font-size:14px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#e9d9df;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:500}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 60px}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:720px;margin:auto}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.step h2{font-size:24px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.step h2 button{font:500 14px "DM Sans";background:none;border:0;color:var(--acc);padding:8px}
+.done{color:var(--mut);font-size:15px;margin-top:4px}
+.tabs{display:flex;gap:8px;margin:14px 0 6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.svc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 2px;min-height:64px}
+.svc:first-child{border-top:0}
+.svc b{display:block;font-weight:500}
+.svc span.m{color:var(--mut);font-size:14px}
+.svc .p{margin-left:auto;white-space:nowrap;font-weight:700}
+.svc .go{white-space:nowrap;background:var(--plum2);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500}
+.staff{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.pro{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 10px;text-align:center;min-height:44px}
+.pro.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;color:#fff;font:20px "DM Serif Display",serif}
+.pro small{display:block;color:var(--mut);font-size:13px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 6px}
+.day{flex:none;scroll-snap-align:start;width:64px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 0;text-align:center;min-height:44px}
+.day b{display:block;font-size:22px;font-family:"DM Serif Display",serif;font-weight:400}
+.day small{font-size:13px;color:var(--mut)}
+.day.on{background:var(--plum);color:#fff;border-color:var(--plum)}.day.on small{color:#e9d9df}
+.day:disabled{opacity:.4;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:12px}
+.slot{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 0;min-height:44px;font-weight:500;white-space:nowrap}
+.slot.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.per{font-size:14px;color:var(--mut);margin:14px 0 0}
+.empty{color:var(--mut);padding:14px 0}
+form.f{display:grid;gap:12px;margin-top:14px}
+label{font-size:14px;font-weight:500;display:grid;gap:4px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;min-height:44px;width:100%}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:14px 20px;font-weight:700;min-height:48px}
+.btn.alt{background:var(--plum2);color:var(--ink)}
+.btn.sm{padding:9px 14px;min-height:40px;font-size:14px}
+.recap{background:var(--plum2);border-radius:14px;padding:14px;display:grid;gap:2px}
+.recap b{font-size:18px}
+.ok{text-align:center;padding:30px 18px}
+.ok .tick{width:72px;height:72px;margin:0 auto 14px}
+.ok h2{font-size:34px;margin-bottom:8px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.mine{display:grid;gap:10px;margin-top:14px}
+.rdv{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;flex-wrap:wrap}
+.rdv .d{text-align:center;min-width:56px}.rdv .d b{display:block;font:28px "DM Serif Display",serif}
+.rdv .i{flex:1 1 180px}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--plum2)}
+.tag.x{background:#f6d9d3;color:#8a2a17}
+/* Gérant */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:clamp(26px,5vw,34px) "DM Serif Display",serif}
+.kpi span{font-size:13px;color:var(--mut)}
+.agenda{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.ah{padding:10px 6px;font-weight:500;font-size:14px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col{position:relative;border-left:1px solid var(--line);height:var(--h)}
+.hrs{position:relative;height:var(--h)}
+.hrs span{position:absolute;right:6px;font-size:12px;color:var(--mut);transform:translateY(-50%)}
+.gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.blk{position:absolute;left:3px;right:3px;border-radius:8px;padding:4px 6px;font-size:13px;line-height:1.25;color:#fff;overflow:hidden;text-align:left;border:0}
+.blk.x{opacity:.35;text-decoration:line-through}
+.blk small{display:block;opacity:.9}
+.closed{padding:30px;text-align:center;color:var(--mut)}
+.panel{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px max(5vw,16px) 28px;box-shadow:0 -10px 40px #0003;transform:translateY(105%);transition:transform .25s;z-index:5;max-width:720px;margin:auto}
+.panel.on{transform:none}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td input,td select{padding:7px 8px;min-height:40px}
+td.n input{text-align:right}
+.del{background:none;border:0;color:var(--mut);font-size:20px;min-width:40px;min-height:40px}
+.hours{display:grid;gap:6px}
+.hours div{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
+.hours input[type=checkbox]{width:24px;min-height:24px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;transition:transform .25s;z-index:9}
+.toast.on{transform:translate(-50%,0)}
+.sample{font-size:13px;color:var(--mut);margin-top:30px;text-align:center}
+@media(prefers-reduced-motion:reduce){.panel,.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.ah{font-size:12px}.blk{font-size:11px;padding:3px 4px}.blk small{display:none}}
+
+.load{padding:40px 0;text-align:center;color:var(--mut)}
+.err{background:#f6d9d3;color:#8a2a17;border-radius:12px;padding:12px 14px;margin-top:12px}
+.who{font-size:14px;color:var(--mut)}
+.panel form.f{margin-top:10px}
+.panel{max-height:88vh;overflow-y:auto}
+.tel{color:inherit}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#e8573d"/><circle cx="15" cy="29" r="5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="29" cy="29" r="5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M18 25 30 10M26 25 14 10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div><h1 id="salonName">Évasion Coiffure</h1><small id="salonAddr">14 place de l'Église, 35580 Goven</small></div>
+    </div>
+  </div>
+  <nav>
+    <a href="#reserver" data-v="reserver">Réserver</a>
+    <a href="#mes-rdv" data-v="mes-rdv">Mes rendez-vous</a>
+    <a href="#gerant" data-v="gerant">Espace salon</a>
+  </nav>
+</header>
+
+<main>
+<section class="view" id="v-reserver"><div class="wrap" id="flow"><p class="load">Chargement…</p></div></section>
+
+<section class="view" id="v-mes-rdv"><div class="wrap">
+  <div class="step"><h2>Mes rendez-vous</h2>
+    <p class="done">Les rendez-vous pris depuis ce téléphone.</p>
+    <div class="mine" id="mine"></div>
+  </div>
+</div></section>
+
+<section class="view" id="v-gerant">
+  <div id="login" class="wrap"><div class="step"><h2>Espace salon</h2>
+    <form class="f" id="loginForm"><label>E-mail<input id="lMail" type="email" autocomplete="username" required></label>
+    <label>Mot de passe<input id="lPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Se connecter</button><div id="lErr"></div></form></div></div>
+  <div id="admin" hidden>
+    <div class="bar"><h2 style="font-size:clamp(28px,5vw,40px)">Agenda du salon</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="newRdv">+ Rendez-vous</button><button class="btn sm alt" id="today">Aujourd'hui</button><button class="btn sm alt" id="logout">Déconnexion</button></div></div>
+    <div class="days" id="gDays"></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="agenda"></div>
+    <div class="grid2">
+      <div class="step"><h2>Prestations</h2>
+        <table class="stack" id="svcTable"><thead><tr><th>Catégorie</th><th>Prestation</th><th>Durée (min)</th><th>Prix (€)</th><th></th></tr></thead><tbody></tbody></table>
+        <button class="btn sm alt" id="addSvc" style="margin-top:10px">+ Ajouter une prestation</button>
+      </div>
+      <div class="step"><h2>Équipe</h2>
+        <table class="stack" id="staffTable"><thead><tr><th>Prénom</th><th>Spécialité</th><th></th></tr></thead><tbody></tbody></table>
+        <button class="btn sm alt" id="addStaff" style="margin-top:10px">+ Ajouter une coiffeuse</button>
+        <h2 style="margin-top:22px">Horaires</h2>
+        <div class="hours" id="hours"></div>
+        <h2 style="margin-top:22px">Salon</h2>
+        <form class="f" id="salonForm"><label>Nom<input id="sName"></label><label>Adresse<input id="sAddr"></label><label>Téléphone<input id="sTel" type="tel"></label><button class="btn sm">Enregistrer</button></form>
+      </div>
+    </div>
+  </div>
+</section>
+<p class="sample" id="foot"></p>
+</main>
+
+<div class="panel" id="panel"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SUPA_URL='https://xiwshwaxyncsqxtdcefw.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpd3Nod2F4eW5jc3F4dGRjZWZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxODEwMzcsImV4cCI6MjEwODc1NzAzN30.bzKJacO0aBYGQWXUvA2r1pdKQiwg4jOCs28P46r9JWk',SLUG='evasion-coiffure-goven';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>`${Math.floor(m/60)}h${pad(m%60)}`;
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const longDate=s=>{const d=parse(s);return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`};
+const euro=n=>(+n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+const COLORS=['#7a3b55','#c1553e','#2f6f73','#8a6a2f','#4b4f9a','#9a3f7a'];
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const todayIso=()=>iso(new Date());
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+const errMsg=e=>String((e&&(e.message||e.error_description))||'Erreur réseau, réessayez.');
+
+let sb=null;try{sb=window.supabase.createClient(SUPA_URL,SUPA_KEY)}catch(e){}
+const S={salon:null,services:[],staff:[],busy:[],busyRange:null,bookings:[],owner:false};
+const svcById=id=>S.services.find(s=>s.id===id);
+const staffById=id=>S.staff.find(s=>s.id===id);
+const hoursOf=d=>{const h=S.salon&&S.salon.hours?S.salon.hours[parse(d).getDay()]:null;return Array.isArray(h)?h:null};
+
+async function loadSalon(){
+  const {data:sal,error}=await sb.from('salons').select('id,name,addr,phone,hours').eq('slug',SLUG).single();
+  if(error)throw error;S.salon=sal;
+  const [a,b]=await Promise.all([sb.from('salon_services').select('*').eq('salon_id',sal.id).eq('active',true).order('position'),sb.from('salon_staff').select('*').eq('salon_id',sal.id).eq('active',true).order('position')]);
+  if(a.error)throw a.error;if(b.error)throw b.error;S.services=a.data;S.staff=b.data;
+  $('#salonName').textContent=sal.name;$('#salonAddr').textContent=sal.addr;document.title=sal.name+' – Réservation';
+  $('#foot').innerHTML=`${esc(sal.name)} · ${esc(sal.addr)}${sal.phone?' · <a class="tel" href="tel:'+esc(sal.phone.replace(/\s/g,''))+'">'+esc(sal.phone)+'</a>':''}`;
+}
+async function loadBusy(force){
+  const from=todayIso(),to=addDays(from,42);
+  if(!force&&S.busyRange===from)return;
+  const {data,error}=await sb.rpc('salon_busy',{p_salon:S.salon.id,p_from:from,p_to:to});if(error)throw error;
+  S.busy=data;S.busyRange=from;
+}
+function isBusy(staffId,date,start,dur){return S.busy.some(b=>b.staff_id===staffId&&b.day===date&&start<b.start_min+b.dur&&b.start_min<start+dur)}
+function freeSlots(date,dur,staffId){
+  const h=hoursOf(date);if(!h)return[];
+  const now=new Date(),isToday=date===todayIso(),nowM=now.getHours()*60+now.getMinutes()+30;
+  const team=staffId?[staffId]:S.staff.map(s=>s.id);const out=[];
+  for(let t=h[0];t+dur<=h[1];t+=15){if(isToday&&t<nowM)continue;const who=team.find(id=>!isBusy(id,date,t,dur));if(who)out.push({t,who})}
+  return out;
+}
+function nextDays(n){const a=[],d=new Date();for(let i=0;i<n;i++){const x=new Date(d);x.setDate(d.getDate()+i);a.push(iso(x))}return a}
+function dayStrip(sel,attr,disableClosed){
+  return nextDays(35).map(s=>{const d=parse(s),closed=!hoursOf(s);
+    return `<button class="day${s===sel?' on':''}" ${attr}="${s}" ${closed&&disableClosed?'disabled':''} aria-label="${longDate(s)}"><small>${JOURS[d.getDay()].slice(0,3)}.</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></button>`}).join('');
+}
+
+/* jetons des RDV pris depuis ce téléphone */
+const TK='evasion-rdv-tokens';
+const getTokens=()=>{try{return JSON.parse(localStorage.getItem(TK))||[]}catch(e){return[]}};
+const addToken=t=>{try{localStorage.setItem(TK,JSON.stringify([...getTokens(),t].slice(-30)))}catch(e){}};
+const getContact=()=>{try{return JSON.parse(localStorage.getItem('evasion-contact'))||{}}catch(e){return{}}};
+const setContact=c=>{try{localStorage.setItem('evasion-contact',JSON.stringify(c))}catch(e){}};
+
+/* PARCOURS CLIENT */
+const F={cat:null,svc:null,staff:'',date:null,slot:null,done:null,sending:false};
+function renderFlow(){
+  const el=$('#flow');if(!S.salon)return;
+  if(F.done){const b=F.done;
+    el.innerHTML=`<div class="step ok"><svg class="tick" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#2f7d5b"/><path d="M22 37l9 9 19-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>C'est réservé !</h2><p>${esc(b.svc)} avec ${esc(b.staff)}<br><b>${longDate(b.date)} à ${hm(b.t)}</b></p>
+    <p class="note">Retrouvez ou annulez ce rendez-vous dans « Mes rendez-vous ». Un empêchement ? Prévenez le salon au moins 24 h avant.</p>
+    <button class="btn" id="again">Prendre un autre rendez-vous</button></div>`;
+    $('#again').onclick=()=>{Object.assign(F,{svc:null,staff:'',date:null,slot:null,done:null});renderFlow()};return}
+  const cats=[...new Set(S.services.map(s=>s.cat))];if(!F.cat||!cats.includes(F.cat))F.cat=cats[0];
+  const sv=svcById(F.svc);let h='';
+  if(!sv){h+=`<div class="step"><h2>Choisissez une prestation</h2><div class="tabs">${cats.map(c=>`<button class="chip${c===F.cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div>${S.services.filter(s=>s.cat===F.cat).map(s=>`<button class="svc" data-svc="${esc(s.id)}"><div><b>${esc(s.name)}</b><span class="m">${+s.dur} min</span></div><span class="p">${euro(s.price)}</span><span class="go">Choisir</span></button>`).join('')||'<p class="empty">Aucune prestation.</p>'}</div></div>`}
+  else h+=`<div class="step"><h2>Prestation <button data-edit="svc">Modifier</button></h2><p class="done">${esc(sv.name)} · ${+sv.dur} min · ${euro(sv.price)}</p></div>`;
+  if(sv){
+    h+=`<div class="step"><h2>Avec qui ?</h2><div class="staff">
+      <button class="pro${F.staff===''?' on':''}" data-staff=""><div class="av" style="background:#6f6266">?</div>Peu importe<small>première disponible</small></button>
+      ${S.staff.map(s=>`<button class="pro${F.staff===s.id?' on':''}" data-staff="${esc(s.id)}"><div class="av" style="background:${esc(s.color)}">${esc((s.name||'?')[0])}</div>${esc(s.name)}<small>${esc(s.role)}</small></button>`).join('')}</div></div>`;
+    if(!F.date)F.date=nextDays(35).find(d=>freeSlots(d,sv.dur,F.staff).length)||todayIso();
+    const slots=freeSlots(F.date,sv.dur,F.staff);
+    const groups=[['Matin',0,720],['Après-midi',720,1080],['Soir',1080,1440]];
+    h+=`<div class="step"><h2>Quand ?</h2><div class="days" id="cDays">${dayStrip(F.date,'data-day',true)}</div>
+      <p style="margin:8px 0 0;font-weight:500">${longDate(F.date)}</p>
+      ${slots.length?groups.map(([g,a,z])=>{const l=slots.filter(s=>s.t>=a&&s.t<z);return l.length?`<p class="per">${g}</p><div class="slots">${l.map(s=>`<button class="slot${F.slot&&F.slot.t===s.t?' on':''}" data-t="${s.t}" data-who="${esc(s.who)}">${hm(s.t)}</button>`).join('')}</div>`:''}).join(''):`<p class="empty">${hoursOf(F.date)?'Complet ce jour-là, essayez une autre date.':'Salon fermé ce jour-là.'}</p>`}</div>`;
+    if(F.slot){const st=staffById(F.staff||F.slot.who),c=getContact();
+      h+=`<div class="step" id="confirmStep"><h2>Vos coordonnées</h2>
+      <div class="recap" style="margin-top:12px"><b>${longDate(F.date)} à ${hm(F.slot.t)}</b><span>${esc(sv.name)}${F.staff?' avec '+esc(st.name):''} · ${euro(sv.price)}</span></div>
+      <form class="f" id="bookForm"><label>Prénom et nom<input id="bName" autocomplete="name" required minlength="2" value="${esc(c.name)}"></label>
+      <label>Téléphone mobile<input id="bTel" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{10,}" value="${esc(c.phone)}"></label>
+      <label>E-mail (facultatif)<input id="bMail" type="email" autocomplete="email" value="${esc(c.email)}"></label>
+      <label>Une précision pour le salon ? (facultatif)<textarea id="bNote" rows="2" maxlength="300"></textarea></label>
+      <button class="btn" ${F.sending?'disabled':''}>${F.sending?'Réservation…':'Confirmer le rendez-vous'}</button><p class="note">Paiement sur place.</p></form></div>`}
+  }
+  el.innerHTML=h;
+  const on=$('#cDays .day.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+}
+$('#flow').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.type==='submit')return;
+  if(b.dataset.cat!==undefined){F.cat=b.dataset.cat;renderFlow()}
+  else if(b.dataset.svc){F.svc=b.dataset.svc;F.date=null;F.slot=null;renderFlow()}
+  else if(b.dataset.edit){F.svc=null;F.slot=null;renderFlow()}
+  else if(b.dataset.staff!==undefined){F.staff=b.dataset.staff;F.slot=null;renderFlow()}
+  else if(b.dataset.day){F.date=b.dataset.day;F.slot=null;renderFlow()}
+  else if(b.dataset.t){F.slot={t:+b.dataset.t,who:b.dataset.who};renderFlow();$('#confirmStep').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+});
+$('#flow').addEventListener('submit',async e=>{
+  e.preventDefault();if(F.sending)return;const sv=svcById(F.svc);
+  const c={name:$('#bName').value.trim(),phone:$('#bTel').value.trim(),email:$('#bMail').value.trim()},note=$('#bNote').value.trim();
+  F.sending=true;renderFlow();$('#bName').value=c.name;$('#bTel').value=c.phone;$('#bMail').value=c.email;$('#bNote').value=note;
+  const {data,error}=await sb.rpc('salon_book',{p_salon:S.salon.id,p_service:sv.id,p_staff:F.staff||null,p_day:F.date,p_start:F.slot.t,p_name:c.name,p_phone:c.phone,p_email:c.email,p_note:note});
+  F.sending=false;
+  if(error){toast(errMsg(error));F.slot=null;try{await loadBusy(true)}catch(x){}renderFlow();return}
+  const r=data[0];addToken(r.token);setContact(c);
+  F.done={svc:sv.name,staff:r.staff_name,date:F.date,t:F.slot.t};F.slot=null;
+  try{await loadBusy(true)}catch(x){}renderFlow();renderMine();window.scrollTo(0,0);
+});
+
+/* MES RDV */
+async function renderMine(){
+  const el=$('#mine');const t=getTokens();
+  if(!t.length){el.innerHTML='<p class="empty">Aucun rendez-vous pris depuis ce téléphone.</p>';return}
+  const {data,error}=await sb.rpc('salon_my_bookings',{p_tokens:t});
+  if(error){el.innerHTML=`<p class="err">${esc(errMsg(error))}</p>`;return}
+  const now=new Date(),nowKey=todayIso()+pad(now.getHours()*60+now.getMinutes()).padStart(4,'0');
+  const l=data.slice().sort((a,b)=>(b.day+String(b.start_min).padStart(4,'0')).localeCompare(a.day+String(a.start_min).padStart(4,'0')));
+  el.innerHTML=l.length?l.map(b=>{const d=parse(b.day),past=(b.day+String(b.start_min).padStart(4,'0'))<nowKey;
+    return `<div class="rdv"><div class="d"><small>${MOIS[d.getMonth()]}</small><b>${d.getDate()}</b></div><div class="i"><b>${esc(b.service_name)}</b><br>${JOURS[d.getDay()]} à ${hm(b.start_min)}${b.staff_name?' avec '+esc(b.staff_name):''}<br>${b.status==='x'?'<span class="tag x">Annulé</span>':past?'<span class="tag">Passé</span>':'<span class="tag">Confirmé</span>'}</div>
+    ${b.status==='ok'&&!past?`<button class="btn sm alt" data-cancel="${esc(b.token)}">Annuler</button>`:''}</div>`}).join(''):'<p class="empty">Aucun rendez-vous trouvé.</p>';
+}
+$('#mine').addEventListener('click',async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer l\'annulation';return}
+  b.disabled=true;const {data,error}=await sb.rpc('salon_cancel',{p_token:b.dataset.cancel});
+  toast(error?errMsg(error):data?'Rendez-vous annulé':'Annulation impossible');try{await loadBusy(true)}catch(x){}renderMine();renderFlow()});
+
+/* ESPACE SALON */
+let G=todayIso();
+async function checkSession(){
+  const {data}=await sb.auth.getSession();const ses=data.session;
+  if(ses){const r=await sb.rpc('salon_is_owner',{p_salon:S.salon.id});S.owner=!!r.data}else S.owner=false;
+  $('#login').hidden=S.owner;$('#admin').hidden=!S.owner;
+  if(ses&&!S.owner)$('#lErr').innerHTML='<p class="err">Ce compte n\'a pas accès à ce salon.</p>';
+  if(S.owner){renderAdmin();await loadDay()}
+}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();$('#lErr').innerHTML='';
+  const {error}=await sb.auth.signInWithPassword({email:$('#lMail').value.trim(),password:$('#lPass').value});
+  if(error){$('#lErr').innerHTML='<p class="err">Identifiants incorrects.</p>';return}checkSession()};
+$('#logout').onclick=async()=>{await sb.auth.signOut();S.owner=false;checkSession()};
+async function loadDay(){
+  const {data,error}=await sb.from('salon_bookings').select('*').eq('salon_id',S.salon.id).eq('day',G).order('start_min');
+  if(error){toast(errMsg(error));return}S.bookings=data;renderAgenda();
+}
+function renderAgenda(){
+  $('#gDays').innerHTML=dayStrip(G,'data-g',false);
+  const day=S.bookings,ok=day.filter(b=>b.status==='ok');
+  const ca=ok.reduce((a,b)=>a+(+b.price||0),0),h=hoursOf(G);
+  const cap=h?S.staff.length*(h[1]-h[0]):0,used=ok.reduce((a,b)=>a+b.dur,0);
+  $('#kpis').innerHTML=`<div class="kpi"><b>${ok.length}</b><span>rendez-vous ${longDate(G).toLowerCase()}</span></div><div class="kpi"><b>${euro(ca)}</b><span>chiffre prévu</span></div><div class="kpi"><b>${cap?Math.round(used/cap*100):0} %</b><span>taux de remplissage</span></div><div class="kpi"><b>${day.length-ok.length}</b><span>annulation(s)</span></div>`;
+  if(!h){$('#agenda').innerHTML=`<div class="step closed">Salon fermé ce jour-là.</div>`;return}
+  const ppm=1.3,H=(h[1]-h[0])*ppm;let lines='',labels='';
+  for(let t=Math.ceil(h[0]/60)*60;t<=h[1];t+=60){const y=(t-h[0])*ppm;lines+=`<div class="gl" style="top:${y}px"></div>`;labels+=`<span style="top:${y}px">${t/60}h</span>`}
+  $('#agenda').innerHTML=`<div class="agenda" style="--n:${S.staff.length};--h:${H}px"><div class="ah"></div>${S.staff.map(s=>`<div class="ah" style="color:${esc(s.color)}">${esc(s.name)}</div>`).join('')}
+    <div class="hrs">${labels}</div>${S.staff.map(s=>`<div class="col">${lines}${day.filter(b=>b.staff_id===s.id).map(b=>
+      `<button class="blk${b.status==='x'?' x':''}" data-b="${esc(b.id)}" style="top:${(b.start_min-h[0])*ppm}px;height:${Math.max(b.dur*ppm-2,18)}px;background:${esc(s.color)}">${hm(b.start_min)} ${esc(b.client_name)}<small>${esc(b.service_name)}</small></button>`).join('')}</div>`).join('')}</div>`;
+}
+$('#gDays').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){G=b.dataset.g;loadDay()}});
+$('#today').onclick=()=>{G=todayIso();loadDay()};
+const panel=$('#panel');
+$('#agenda').addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(!t)return;const b=S.bookings.find(x=>x.id===t.dataset.b);if(!b)return;const st=staffById(b.staff_id)||{name:'—'};
+  panel.innerHTML=`<h2 style="font-size:28px">${esc(b.client_name)}</h2><p class="done">${longDate(b.day)} · ${hm(b.start_min)} – ${hm(b.start_min+b.dur)} · ${esc(st.name)}</p>
+  <p>${esc(b.service_name)} · ${euro(b.price)}<br>Tél. <a class="tel" href="tel:${esc(b.phone.replace(/\s/g,''))}">${esc(b.phone)}</a>${b.email?'<br>'+esc(b.email):''}${b.note?'<br><i>« '+esc(b.note)+' »</i>':''}</p>
+  <div class="row">${b.status==='ok'?`<button class="btn sm" data-act="x">Annuler le RDV</button>`:`<button class="btn sm" data-act="ok">Rétablir</button>`}<button class="btn sm alt" data-act="close">Fermer</button></div>`;
+  panel.dataset.id=b.id;panel.classList.add('on')});
+panel.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;
+  if(a.dataset.act==='close'){panel.classList.remove('on');return}
+  if(a.dataset.act==='x'||a.dataset.act==='ok'){const {error}=await sb.from('salon_bookings').update({status:a.dataset.act}).eq('id',panel.dataset.id);
+    toast(error?errMsg(error):a.dataset.act==='x'?'Rendez-vous annulé':'Rendez-vous rétabli');panel.classList.remove('on');loadDay();try{await loadBusy(true)}catch(x){}renderFlow()}});
+/* RDV saisi par le salon (appel téléphonique) */
+$('#newRdv').onclick=()=>{
+  const h=hoursOf(G)||[540,1110];let opts='';for(let t=h[0];t<h[1];t+=15)opts+=`<option value="${t}">${hm(t)}</option>`;
+  panel.innerHTML=`<h2 style="font-size:28px">Nouveau rendez-vous</h2><p class="done">${longDate(G)}</p>
+  <form class="f" id="nrForm"><label>Prestation<select id="nrSvc">${S.services.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${+s.dur} min)</option>`).join('')}</select></label>
+  <label>Coiffeuse<select id="nrStaff"><option value="">Première disponible</option>${S.staff.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
+  <label>Heure<select id="nrT">${opts}</select></label>
+  <label>Client<input id="nrName" required minlength="2"></label><label>Téléphone<input id="nrTel" type="tel" required></label>
+  <div class="row"><button class="btn sm">Enregistrer</button><button type="button" class="btn sm alt" data-act="close">Fermer</button></div></form>`;
+  panel.classList.add('on');
+  $('#nrForm').onsubmit=async e=>{e.preventDefault();
+    const {error}=await sb.rpc('salon_book',{p_salon:S.salon.id,p_service:$('#nrSvc').value,p_staff:$('#nrStaff').value||null,p_day:G,p_start:+$('#nrT').value,p_name:$('#nrName').value,p_phone:$('#nrTel').value,p_email:'',p_note:'Pris par le salon'});
+    if(error){toast(errMsg(error));return}toast('Rendez-vous enregistré');panel.classList.remove('on');loadDay();try{await loadBusy(true)}catch(x){}renderFlow()}};
+
+function renderAdmin(){
+  $('#svcTable tbody').innerHTML=S.services.map(s=>`<tr data-id="${esc(s.id)}"><td><input data-k="cat" value="${esc(s.cat)}" aria-label="Catégorie"></td><td><input data-k="name" value="${esc(s.name)}" aria-label="Prestation"></td><td class="n"><input data-k="dur" type="number" min="5" max="480" step="5" value="${+s.dur}" aria-label="Durée"></td><td class="n"><input data-k="price" type="number" min="0" step="0.5" value="${+s.price}" aria-label="Prix"></td><td><button class="del" data-del aria-label="Retirer">×</button></td></tr>`).join('');
+  $('#staffTable tbody').innerHTML=S.staff.map(s=>`<tr data-id="${esc(s.id)}"><td><input data-k="name" value="${esc(s.name)}" aria-label="Prénom"></td><td><input data-k="role" value="${esc(s.role)}" aria-label="Spécialité"></td><td><button class="del" data-del aria-label="Retirer">×</button></td></tr>`).join('');
+  const hh=S.salon.hours||{};
+  $('#hours').innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=Array.isArray(hh[d])?hh[d]:null;const f=m=>pad(m/60|0)+':'+pad(m%60);return `<div data-d="${d}"><span>${JOURS[d]}</span><input type="time" step="900" value="${h?f(h[0]):'09:00'}" ${h?'':'disabled'} aria-label="Ouverture ${JOURS[d]}"><input type="time" step="900" value="${h?f(h[1]):'18:30'}" ${h?'':'disabled'} aria-label="Fermeture ${JOURS[d]}"><input type="checkbox" ${h?'checked':''} aria-label="Ouvert le ${JOURS[d]}"></div>`}).join('');
+  $('#sName').value=S.salon.name;$('#sAddr').value=S.salon.addr||'';$('#sTel').value=S.salon.phone||'';
+}
+async function refreshAll(){await loadSalon();await loadBusy(true);renderAdmin();renderAgenda();renderFlow()}
+function bindTable(sel,table,list){
+  $(sel).addEventListener('change',async e=>{const i=e.target;const tr=i.closest('tr');if(!i.dataset.k)return;
+    const v=i.type==='number'?Math.max(0,+i.value||0):i.value.trim();
+    const {error}=await sb.from(table).update({[i.dataset.k]:v}).eq('id',tr.dataset.id);toast(error?errMsg(error):'Enregistré');refreshAll()});
+  $(sel).addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+    if(!b.dataset.c){b.dataset.c=1;b.textContent='Retirer ?';return}
+    if(list==='staff'&&S.staff.length<2){toast('Gardez au moins une coiffeuse');return}
+    const {error}=await sb.from(table).update({active:false}).eq('id',b.closest('tr').dataset.id);toast(error?errMsg(error):'Retiré');refreshAll()})}
+bindTable('#svcTable','salon_services','services');bindTable('#staffTable','salon_staff','staff');
+$('#addSvc').onclick=async()=>{const {error}=await sb.from('salon_services').insert({salon_id:S.salon.id,cat:'Femme',name:'Nouvelle prestation',dur:30,price:20,position:S.services.length+1});toast(error?errMsg(error):'Prestation ajoutée');refreshAll()};
+$('#addStaff').onclick=async()=>{const {error}=await sb.from('salon_staff').insert({salon_id:S.salon.id,name:'Nouvelle',role:'Coiffeuse',color:COLORS[S.staff.length%COLORS.length],position:S.staff.length+1});toast(error?errMsg(error):'Coiffeuse ajoutée');refreshAll()};
+$('#hours').addEventListener('change',async e=>{const row=e.target.closest('[data-d]');const [a,z,c]=row.querySelectorAll('input');
+  const m=v=>{const[h,mi]=v.split(':').map(Number);return h*60+mi};const hours={...(S.salon.hours||{})};
+  if(!c.checked)hours[row.dataset.d]=null;else{const o=m(a.value||'09:00'),f=m(z.value||'18:30');if(f<=o){toast('La fermeture doit suivre l\'ouverture');renderAdmin();return}hours[row.dataset.d]=[o,f]}
+  const {error}=await sb.from('salons').update({hours}).eq('id',S.salon.id);toast(error?errMsg(error):'Horaires enregistrés');refreshAll()});
+$('#salonForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('salons').update({name:$('#sName').value.trim()||'Mon salon',addr:$('#sAddr').value.trim(),phone:$('#sTel').value.trim()}).eq('id',S.salon.id);toast(error?errMsg(error):'Enregistré');refreshAll()};
+
+/* routage */
+function route(){const v=(location.hash||'#reserver').slice(1);const ok=['reserver','mes-rdv','gerant'].includes(v)?v:'reserver';
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));panel.classList.remove('on');
+  if(ok==='mes-rdv'&&S.salon)renderMine();if(ok==='gerant'&&S.owner)loadDay()}
+addEventListener('hashchange',route);
+route();
+(async()=>{
+  if(!sb){$('#flow').innerHTML='<p class="err">Connexion impossible. Vérifiez votre réseau puis rechargez la page.</p>';return}
+  try{await loadSalon();await loadBusy(true);renderFlow();renderMine();await checkSession()}
+  catch(e){$('#flow').innerHTML=`<p class="err">${esc(errMsg(e))}</p>`}
+})();
+setInterval(()=>{if(document.visibilityState==='visible'&&S.salon){loadBusy(true).then(()=>{if(!F.slot&&!F.done)renderFlow()}).catch(()=>{});if(S.owner&&location.hash==='#gerant')loadDay()}},60000);
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
