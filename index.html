@@ -129,6 +129,10 @@ td.n input{text-align:right}
 .panel{visibility:hidden;transition:transform .25s,visibility .25s}.panel.on{visibility:visible}
 @supports not (color: light-dark(#000,#fff)){:root{--bg:#fbf8f6;--card:#fff;--ink:#1b1416;--mut:#6f6266;--line:#ebe2e0;--plum2:#f3e8ec}}
 .panel{top:auto;right:0;bottom:0;left:0}
+.cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0 18px}
+.cal span{font-size:14px;color:var(--mut);width:100%}
+.cal a,.cal button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:40px;font-size:14px;color:var(--ink);text-decoration:none;font-weight:500;display:inline-flex;align-items:center}
+.cal.sm{justify-content:flex-start;margin:6px 0 0;width:100%}.cal.sm span{width:auto;font-size:13px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -251,6 +255,23 @@ const addToken=t=>{try{localStorage.setItem(TK,JSON.stringify([...getTokens(),t]
 const getContact=()=>{try{return JSON.parse(localStorage.getItem('evasion-contact'))||{}}catch(e){return{}}};
 const setContact=c=>{try{localStorage.setItem('evasion-contact',JSON.stringify(c))}catch(e){}};
 
+/* Ajouter à l'agenda (Google, Outlook, Apple/iCloud .ics) */
+function parisUtc(day,min){const[y,m,d]=day.split('-').map(Number);const L=Date.UTC(y,m-1,d,Math.floor(min/60),min%60);let t=L;
+  const f=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Paris',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  for(let i=0;i<2;i++){const p=f.formatToParts(new Date(t));const g=k=>+p.find(x=>x.type===k).value;t+=L-Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'))}return new Date(t)}
+const zz=dt=>dt.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const icsEsc=s=>String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+function calBtns(svc,staff,day,start,dur,small){
+  const s=parisUtc(day,start),e=new Date(s.getTime()+(dur||30)*60000);
+  const title=`${svc} – ${S.salon?S.salon.name:'Rendez-vous'}`,loc=(S.salon&&S.salon.addr)||'',det=staff?`Avec ${staff}`:'';
+  const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${zz(s)}/${zz(e)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(det)}`;
+  const o=`https://outlook.live.com/calendar/0/action/compose?subject=${encodeURIComponent(title)}&startdt=${encodeURIComponent(s.toISOString())}&enddt=${encodeURIComponent(e.toISOString())}&location=${encodeURIComponent(loc)}&body=${encodeURIComponent(det)}`;
+  return `<div class="cal${small?' sm':''}"><span>Ajouter à mon agenda :</span><a href="${esc(g)}" target="_blank" rel="noopener">Google</a><a href="${esc(o)}" target="_blank" rel="noopener">Outlook / Microsoft</a><button type="button" data-ics="1" data-ct="${esc(title)}" data-cs="${zz(s)}" data-ce="${zz(e)}" data-cl="${esc(loc)}" data-cd="${esc(det)}">Apple / iCloud</button></div>`;
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ics]');if(!b)return;const d=b.dataset;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RD IT Informatique//Reservation//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+d.cs+'-'+Math.random().toString(36).slice(2)+'@rdv','DTSTAMP:'+zz(new Date()),'DTSTART:'+d.cs,'DTEND:'+d.ce,'SUMMARY:'+icsEsc(d.ct),'LOCATION:'+icsEsc(d.cl),'DESCRIPTION:'+icsEsc(d.cd),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(d.ct),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='rendez-vous-evasion-coiffure.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
+
 /* PARCOURS CLIENT */
 const F={cat:null,svc:null,staff:'',date:null,slot:null,done:null,sending:false};
 function renderFlow(){
@@ -259,7 +280,7 @@ function renderFlow(){
     el.innerHTML=`<div class="step ok"><svg class="tick" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#2f7d5b"/><path d="M22 37l9 9 19-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h2>C'est réservé !</h2><p>${esc(b.svc)} avec ${esc(b.staff)}<br><b>${longDate(b.date)} à ${hm(b.t)}</b></p>
     <p class="note">Retrouvez ou annulez ce rendez-vous dans « Mes rendez-vous ». Un empêchement ? Prévenez le salon au moins 24 h avant.</p>
-    <button class="btn" id="again">Prendre un autre rendez-vous</button></div>`;
+    ${calBtns(b.svc,b.staff,b.date,b.t,b.dur)}<button class="btn" id="again">Prendre un autre rendez-vous</button></div>`;
     $('#again').onclick=()=>{Object.assign(F,{svc:null,staff:'',date:null,slot:null,done:null});renderFlow()};return}
   const cats=[...new Set(S.services.map(s=>s.cat))];if(!F.cat||!cats.includes(F.cat))F.cat=cats[0];
   const sv=svcById(F.svc);let h='';
@@ -305,7 +326,7 @@ $('#flow').addEventListener('submit',async e=>{
   F.sending=false;
   if(error){toast(errMsg(error));F.slot=null;try{await loadBusy(true)}catch(x){}renderFlow();return}
   const r=data[0];addToken(r.token);setContact(c);
-  F.done={svc:sv.name,staff:r.staff_name,date:F.date,t:F.slot.t};F.slot=null;
+  F.done={svc:sv.name,staff:r.staff_name,date:F.date,t:F.slot.t,dur:sv.dur};F.slot=null;
   try{await loadBusy(true)}catch(x){}renderFlow();renderMine();window.scrollTo(0,0);
 });
 
@@ -319,7 +340,7 @@ async function renderMine(){
   const l=data.slice().sort((a,b)=>(b.day+String(b.start_min).padStart(4,'0')).localeCompare(a.day+String(a.start_min).padStart(4,'0')));
   el.innerHTML=l.length?l.map(b=>{const d=parse(b.day),past=(b.day+String(b.start_min).padStart(4,'0'))<nowKey;
     return `<div class="rdv"><div class="d"><small>${MOIS[d.getMonth()]}</small><b>${d.getDate()}</b></div><div class="i"><b>${esc(b.service_name)}</b><br>${JOURS[d.getDay()]} à ${hm(b.start_min)}${b.staff_name?' avec '+esc(b.staff_name):''}<br>${b.status==='x'?'<span class="tag x">Annulé</span>':past?'<span class="tag">Passé</span>':'<span class="tag">Confirmé</span>'}</div>
-    ${b.status==='ok'&&!past?`<button class="btn sm alt" data-cancel="${esc(b.token)}">Annuler</button>`:''}</div>`}).join(''):'<p class="empty">Aucun rendez-vous trouvé.</p>';
+    ${b.status==='ok'&&!past?`<button class="btn sm alt" data-cancel="${esc(b.token)}">Annuler</button>`:''}${b.status==='ok'&&!past?calBtns(b.service_name,b.staff_name,b.day,b.start_min,b.dur,true):''}</div>`}).join(''):'<p class="empty">Aucun rendez-vous trouvé.</p>';
 }
 $('#mine').addEventListener('click',async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;
   if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer l\'annulation';return}
