@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>window.onerror=function(m,s,l){try{var d=document.getElementById('jserr');if(!d&&document.body){d=document.createElement('div');d.id='jserr';d.style.cssText='background:#f6d9d3;color:#8a2a17;padding:10px 14px;font:13px sans-serif;word-break:break-word';document.body.insertBefore(d,document.body.firstChild)}if(d)d.textContent='Erreur technique : '+m+' (ligne '+l+') | '+navigator.userAgent}catch(e){}};</script>
 <title>Évasion Coiffure – Réservation</title>
 <meta name="description" content="Réservez votre rendez-vous chez Évasion Coiffure, 14 place de l'Église à Goven.">
 <meta name="theme-color" content="#3b1d2a">
@@ -126,6 +127,8 @@ td.n input{text-align:right}
 .tel{color:inherit}
 .toast{opacity:0;pointer-events:none}.toast.on{opacity:1}
 .panel{visibility:hidden;transition:transform .25s,visibility .25s}.panel.on{visibility:visible}
+@supports not (color: light-dark(#000,#fff)){:root{--bg:#fbf8f6;--card:#fff;--ink:#1b1416;--mut:#6f6266;--line:#ebe2e0;--plum2:#f3e8ec}}
+.panel{top:auto;right:0;bottom:0;left:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -187,6 +190,7 @@ td.n input{text-align:right}
 <div class="panel" id="panel"></div>
 <div class="toast" id="toast"></div>
 
+<script>(function(){function r(){var v=(location.hash||'#reserver').slice(1);if(['reserver','mes-rdv','gerant'].indexOf(v)<0)v='reserver';var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++){vs[i].className=(vs[i].id==='v-'+v)?'view on':'view'}var as=document.querySelectorAll('nav a');for(var j=0;j<as.length;j++){as[j].className=(as[j].getAttribute('data-v')===v)?'on':''}}window.addEventListener('hashchange',r);r()})();</script>
 <script>
 {
 const SUPA_URL='https://xiwshwaxyncsqxtdcefw.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpd3Nod2F4eW5jc3F4dGRjZWZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxODEwMzcsImV4cCI6MjEwODc1NzAzN30.bzKJacO0aBYGQWXUvA2r1pdKQiwg4jOCs28P46r9JWk',SLUG='evasion-coiffure-goven';
